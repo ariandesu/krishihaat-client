@@ -18,7 +18,9 @@ export type Crop = { _id: string; name: string; category: CropCategory; image: s
 export type Batch = {
   _id: string; cropId: string; cropName: string; category: CropCategory; title: string; description: string; image: string; district: District;
   harvestDate: string; totalKg: number; availableKg: number; pricePerKg: number; minOrderKg: number; deliveryCharge: number; status: BatchStatus;
-  operatorName: string; operatorEmail: string; farmName: string; createdAt: string;
+  operatorName: string; farmName: string; createdAt: string;
+  /** Only present for the operator and the admin. */
+  operatorEmail?: string;
 };
 
 export type Order = {
@@ -30,7 +32,15 @@ export type Order = {
 export type Payment = {
   _id: string; orderId: string; batchId: string; tranId: string; valId?: string; amount: number; currency: 'BDT'; status: PaymentStatus;
   cardType?: string; provider: PaymentProvider; buyerEmail: string; operatorEmail: string; cropName: string; createdAt: string;
+  /** Only present in the buyer's own list. */
+  batchTitle?: string; image?: string;
 };
+
+export type User = Omit<SessionUser, 'id'> & { _id: string; createdAt: string };
+export type BuyerStats = { totalOrders: number; activeOrders: number; totalKg: number; totalSpent: number };
+export type OperatorStats = { totalBatches: number; openBatches: number; totalKgSold: number; totalRevenue: number };
+export type AdminStats = { totalUsers: number; totalOperators: number; waitingOperators: number; totalBatches: number; totalRevenue: number; revenueByCategory: { category: CropCategory; revenue: number }[] };
+export type BatchOrders = { batch: Batch; orders: Order[]; summary: { totalOrders: number; totalKgSold: number; kgLeft: number; revenue: number } };
 
 export type BatchPage = { batches: Batch[]; total: number; page: number; totalPages: number };
 export type ApiErrorBody = { message: string; fields?: Record<string, string> };
