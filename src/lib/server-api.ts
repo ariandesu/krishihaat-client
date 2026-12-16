@@ -1,5 +1,6 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { API_URL } from './config';
 import { ApiError, readResponse } from './errors';
 import type { Batch, BatchPage, Crop } from './types';
@@ -15,12 +16,12 @@ export const getBatches = (params: Record<string, string | undefined>) => {
 };
 export const getCrops = () => get<Crop[]>('/crops');
 
-/** One batch, or the Not Found page. */
-export async function getBatch(id: string): Promise<Batch> {
+/** One batch, or the Not Found page. Loaded once per request, for the page and its title. */
+export const getBatch = cache(async (id: string): Promise<Batch> => {
   try {
     return await get<Batch>(`/batches/${encodeURIComponent(id)}`);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
-}
+});

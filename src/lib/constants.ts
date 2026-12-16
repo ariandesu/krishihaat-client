@@ -23,6 +23,8 @@ export const BATCH_TRANSITIONS: Record<BatchStatus, readonly BatchStatus[]> = {
   cancelled: [],
 };
 
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
+
 /** The 64 districts of Bangladesh. */
 export const DISTRICTS = [
   'Bagerhat',
