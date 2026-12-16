@@ -4,7 +4,7 @@ Pre-order mangoes, rice, honey and more from verified farmer groups across Bangl
 
 This is the website. The API is in a separate repository, `krishihaat-server`.
 
-> Work in progress. The design system and layout are in place; pages are being added next.
+> Every page is built and tested in a browser. Not connected to live services or deployed yet.
 
 ## Stack
 
