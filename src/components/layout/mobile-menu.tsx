@@ -5,11 +5,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
+import { DASHBOARD } from '@/lib/config';
+import type { SessionUser } from '@/lib/types';
 import { NAV_LINKS, isActive } from './nav-links';
+import { useLogOut } from './use-log-out';
 
-export function MobileMenu({ pathname }: { pathname: string }) {
+export function MobileMenu({ pathname, user }: { pathname: string; user: SessionUser | null }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const logOut = useLogOut();
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger render={<button type="button" className="kh-ib kh-burger" aria-label="Open menu" />}>
@@ -26,8 +30,17 @@ export function MobileMenu({ pathname }: { pathname: string }) {
           </nav>
           <div className="kh-row kh-between mt-4"><span className="kh-h4">Dark mode</span><ThemeToggle /></div>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <Link className="kh-btn kh-out" href="/login" onClick={close}>Log in</Link>
-            <Link className="kh-btn" href="/register" onClick={close}>Register</Link>
+            {user ? (
+              <>
+                <button type="button" className="kh-btn kh-out" onClick={() => { close(); void logOut(); }}>Log out</button>
+                <Link className="kh-btn" href={DASHBOARD[user.role]} onClick={close}>Dashboard</Link>
+              </>
+            ) : (
+              <>
+                <Link className="kh-btn kh-out" href="/login" onClick={close}>Log in</Link>
+                <Link className="kh-btn" href="/register" onClick={close}>Register</Link>
+              </>
+            )}
           </div>
         </div>
       </DrawerContent>

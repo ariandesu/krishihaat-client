@@ -1,0 +1,14 @@
+/* Additions the static design did not need. */
+@layer components {
+  .kh-side .kh-bot button, .kh-drawer-links nav :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 2px 12px 0; border: 0; border-radius: 13px; background: none; font-weight: 500; text-align: left; }
+  .kh-side .kh-bot button:hover { background: rgb(255 255 255 / 0.08); }
+  .kh-drawer-links nav { display: flex; flex-direction: column; gap: 4px; }
+  .kh-drawer-links nav + nav { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .kh-drawer-links nav a[aria-current] { background: var(--leaf-900); color: #fff; }
+  .dark .kh-drawer-links nav a[aria-current] { background: #a9dcb9; color: #0b2a1c; }
+  .kh-dash { min-height: 100dvh; }
+  .kh-side.kh-narrow { width: 76px; padding-inline: 12px; align-items: center; }
+  .kh-side.kh-narrow :is(.kh-logo, a, button) > span { display: none; }
+  .kh-side.kh-narrow :is(nav a, nav button) { width: 52px; justify-content: center; padding-inline: 0; }
+  .kh-side.kh-narrow .kh-logo { padding: 0; }
+}
