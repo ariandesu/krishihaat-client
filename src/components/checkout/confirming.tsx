@@ -35,8 +35,8 @@ export function Confirming({ orderId, paymentIntentId }: { orderId: string | nul
         setOrder(latest);
       } catch (error) {
         if (!active) return;
-        // Not this buyer's order, or logged out. Trying again would not help.
-        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) return setGaveUp(true);
+        // A wrong address, not this buyer's order, or logged out. Trying again would not help.
+        if (error instanceof ApiError && [400, 401, 403, 404].includes(error.status)) return setGaveUp(true);
       }
       if (attempt < ATTEMPTS) timer = setTimeout(() => void check(attempt + 1), EVERY_MS);
       else setGaveUp(true);

@@ -10,8 +10,12 @@ export const ROLE_LABEL = { user: 'Buyer', operator: 'Operator', admin: 'Admin' 
 /** Reads a database id from the address, or null. */
 export const idFrom = (value: string | string[] | undefined) => (typeof value === 'string' && /^[a-f\d]{24}$/i.test(value) ? value : null);
 
-/** Only allows redirects to a page on this site. */
+const HERE = 'http://here.invalid';
+
+/** Only allows redirects to a page on this site. Parsed like a browser would, because browsers drop tabs and flip backslashes. */
 export function safeNext(value: string | string[] | null | undefined): string | null {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
-  return value;
+  if (typeof value !== 'string' || !value.startsWith('/') || !URL.canParse(value, HERE)) return null;
+  const url = new URL(value, HERE);
+  // A path such as "/.//other.site" would still leave this site once it is used as an address.
+  return url.origin === HERE && !url.pathname.startsWith('//') ? url.pathname + url.search + url.hash : null;
 }
