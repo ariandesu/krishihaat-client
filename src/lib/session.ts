@@ -2,7 +2,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
-import { API_URL, DASHBOARD } from './config';
+import { API_URL } from './config';
 import type { Role } from './constants';
 import type { SessionUser } from './types';
 
@@ -20,9 +20,9 @@ export async function requireSession(): Promise<SessionUser> {
   return (await getSession()) ?? redirect('/login');
 }
 
-/** Sends anyone with another role to their own dashboard. */
+/** Shows anyone with another role a page that explains it. */
 export async function requireRole(role: Role): Promise<SessionUser> {
   const user = await requireSession();
-  if (user.role !== role) redirect(DASHBOARD[user.role]);
+  if (user.role !== role) redirect(`/forbidden?for=${role}`);
   return user;
 }
