@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { errorMessage, readResponse } from '@/lib/errors';
 import { FarmImage } from './farm-image';
 
-const showable = (value: string) => value.startsWith('/photos/') || (URL.canParse(value) && new URL(value).protocol === 'https:');
+const showable = (value: string) => /^\/photos\/[\w-]+\.jpg$/.test(value) || (URL.canParse(value) && new URL(value).protocol === 'https:');
 
 /** Uploads a photo, or accepts a link to one. */
 export function PhotoField({ label, value, onChange, error }: { label: string; value: string; onChange: (url: string) => void; error?: string }) {
