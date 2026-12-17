@@ -35,6 +35,17 @@ src/
   styles/krishihaat.css  the approved design: tokens and components, light and dark
 ```
 
+## Tests
+
+Unit tests live beside the code they cover (`src/lib/*.test.ts`) and browser tests in `e2e/` drive the real site in Edge:
+
+```bash
+npm test
+npm run test:e2e
+```
+
+The browser tests reuse the `npm run dev` and API (`npm run dev:memory`) servers already running on ports 3000 and 5000, so start those first. They use the seeded demo accounts and create unique data of their own, so they can be run repeatedly.
+
 ## Photos
 
 The photos are openly licensed. Authors, licences and sources are listed in [`src/lib/photo-credits.json`](src/lib/photo-credits.json).
