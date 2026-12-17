@@ -29,7 +29,11 @@ export function RegisterForm({ next, startAsOperator }: { next: string; startAsO
     const body = { ...values, ...(values.accountType === 'operator' && { farmName }) } as Parameters<typeof authClient.signUp.email>[0];
     const { error } = await authClient.signUp.email(body);
     if (error) {
-      if (error.code?.startsWith('USER_ALREADY_EXISTS')) setError('email', { message: 'That email already has an account. Log in instead.' });
+      if (error.code?.startsWith('USER_ALREADY_EXISTS')) {
+        const message = 'That email already has an account. Log in instead.';
+        setError('email', { message });
+        toast.error(message);
+      }
       else if (error.code === 'INVALID_REGISTRATION' && error.message) toast.error(error.message);
       else toast.error('Your account could not be created. Please try again.');
       return;

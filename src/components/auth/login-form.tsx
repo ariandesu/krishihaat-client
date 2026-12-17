@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 import { Field } from '@/components/shared/field';
 import { clearToken } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
@@ -22,6 +23,7 @@ export function LoginForm({ next }: { next: string }) {
         : error.status === 429 ? 'Too many attempts. Please wait a minute and try again.'
         : 'You could not be logged in. Please try again.';
       setError('password', { message });
+      toast.error(message);
       return;
     }
     clearToken();

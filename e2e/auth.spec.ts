@@ -41,15 +41,31 @@ test('a visitor can register as an operator and waits for verification', async (
   await expect(page.getByText(new RegExp(farmName))).toBeVisible();
 });
 
-test('a wrong password is refused with an explanation', async ({ page }) => {
+test('a wrong password is refused with an explanation and a toast', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(BUYER_EMAIL);
   await page.getByLabel('Password', { exact: true }).fill('WrongPass1');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
-  await expect(page.getByText('That email and password do not match. Try again.')).toBeVisible();
+  await expect(page.getByText('That email and password do not match. Try again.').first()).toBeVisible();
+  await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'That email and password do not match. Try again.' })).toBeVisible();
   await expect(page).toHaveURL(/\/login([/?#]|$)/);
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeEnabled();
+});
+
+test('registering with an existing email shows the field error and a toast', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByRole('radio', { name: /Buyer/ }).check();
+  await page.getByLabel('Full name', { exact: true }).fill(`Duplicate ${uniqueToken()}`);
+  await page.getByLabel('Email', { exact: true }).fill(BUYER_EMAIL);
+  await page.getByLabel('Phone', { exact: true }).fill(uniquePhone());
+  await page.getByLabel('District', { exact: true }).selectOption('Dhaka');
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByText('That email already has an account. Log in instead.').first()).toBeVisible();
+  await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'That email already has an account. Log in instead.' })).toBeVisible();
+  await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(page).toHaveURL(/\/register([/?#]|$)/);
 });
 
 test('logging out returns home and protects the dashboard again', async ({ page }) => {
