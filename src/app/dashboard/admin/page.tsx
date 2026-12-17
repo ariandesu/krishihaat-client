@@ -3,6 +3,7 @@
 import { ArrowRight, TrendingUp, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { RevenueChart } from '@/components/admin/revenue-chart';
 import { WelcomeBanner } from '@/components/layout/welcome-banner';
 import { EmptyState, LoadError, StatsSkeleton } from '@/components/shared/states';
 import { useAccount } from '@/lib/auth-client';
@@ -21,22 +22,14 @@ export default function AdminOverviewPage() {
     [users.data]
   );
 
-  const chartData = useMemo(
-    () =>
-      stats.data?.revenueByCategory.map((item) => ({
-        category: item.category,
-        revenue: item.revenue,
-      })) ?? [],
-    [stats.data]
-  );
-  const topRevenue = Math.max(1, ...chartData.map((item) => item.revenue));
+  const chartData = stats.data?.revenueByCategory ?? [];
 
   const firstName = user?.name.split(' ')[0];
 
   return (
     <>
       <WelcomeBanner
-        title={firstName ? `Good evening, ${firstName}` : 'Good evening'}
+        title={firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
         text={waitingOperators.length > 0 ? `${waitingOperators.length} ${waitingOperators.length === 1 ? 'farm is' : 'farms are'} waiting for you to verify them.` : 'All operators are verified.'}
       >
         <Link className="kh-btn kh-inv kh-go" href="/dashboard/admin/users">
@@ -77,31 +70,11 @@ export default function AdminOverviewPage() {
       <div className="kh-panel kh-pad kh-col kh-g24">
         <h2 className="kh-h3">Revenue by crop category</h2>
         {stats.isLoading ? (
-          <div className="kh-col kh-g8" aria-busy="true" aria-label="Loading chart">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="kh-hb">
-                <span className="kh-sm">Loading…</span>
-                <div style={{ height: 28, background: 'var(--ground)', borderRadius: 4 }}>
-                  <div style={{ height: 28, width: '100%', background: 'var(--leaf-600)', borderRadius: 4 }} />
-                </div>
-                <span className="kh-sm" style={{ textAlign: 'right' }}>৳0</span>
-              </div>
-            ))}
-          </div>
+          <span className="kh-sk h-66" aria-busy="true" aria-label="Loading chart" />
         ) : stats.error ? (
           <LoadError error={stats.error} onRetry={() => stats.mutate()} />
         ) : chartData.length > 0 ? (
-          <div className="kh-col kh-g8" role="img" aria-label="Revenue by crop category bar chart">
-            {chartData.map((item) => (
-              <div key={item.category} className="kh-hb">
-                <span className="kh-sm">{item.category}</span>
-                <div style={{ height: 28, background: 'var(--ground)', borderRadius: 4 }}>
-                  <div style={{ height: 28, width: `${Math.round((item.revenue / topRevenue) * 100)}%`, background: 'var(--leaf-600)', borderRadius: 4 }} />
-                </div>
-                <span className="kh-sm" style={{ textAlign: 'right' }}>{taka(item.revenue)}</span>
-              </div>
-            ))}
-          </div>
+          <RevenueChart data={chartData} />
         ) : (
           <EmptyState icon={TrendingUp} title="No revenue data yet" text="Revenue appears here when payments are marked valid." />
         )}
