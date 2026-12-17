@@ -37,7 +37,7 @@ function copy(shown: Shown, order: Order | undefined): [title: string, text: str
   }
   if (shown === 'refund' && order) return ['Your order could not be filled', `The last kilos were booked, or the farm closed the batch, before this order could be completed. It is cancelled, and your ${taka(order.totalAmount)} is marked for a refund.`];
   if (shown === 'cancel') return ['You cancelled the payment', 'Nothing was charged and no kilos were booked. You can still pay while the batch is open.'];
-  return ['The payment did not go through', 'No kilos were booked. Check your balance or card details, then try again.'];
+  return ['The payment did not go through', 'Nothing was charged and no kilos were booked. Check your balance or card details, then try again.'];
 }
 
 export function PaymentResult({ kind, orderId }: { kind: Kind; orderId: string | null }) {

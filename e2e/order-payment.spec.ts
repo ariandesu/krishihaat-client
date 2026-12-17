@@ -79,6 +79,7 @@ test('a failed payment takes no stock and the same order can then be paid', asyn
   await payAtGateway(page, 'Fail the payment');
   await expect(page).toHaveURL(new RegExp(`/payment/fail\\?order=${orderId}`));
   await expect(page.getByRole('heading', { name: 'The payment did not go through' })).toBeVisible();
+  await expect(page.getByText('Nothing was charged and no kilos were booked.', { exact: false }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Try paying again' })).toBeVisible();
   expect(await availableKg(batch._id)).toBe(before);
 
