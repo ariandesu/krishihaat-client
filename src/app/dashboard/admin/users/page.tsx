@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { mutate } from 'swr';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { AvatarBadge } from '@/components/shared/avatar-badge';
 import { EmptyState, LoadError, TableSkeleton } from '@/components/shared/states';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { api } from '@/lib/api';
@@ -91,14 +92,7 @@ export default function AdminUsersPage() {
                 <tr key={user._id}>
                   <th scope="row">
                     <span className="kh-pc">
-                      <span className="kh-av">
-                        {user.name
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .slice(0, 2)
-                          .toUpperCase()}
-                      </span>
+                      <AvatarBadge name={user.name} image={user.image} />
                       <span>
                         <span className="kh-b">{user.name}</span>
                         <br />

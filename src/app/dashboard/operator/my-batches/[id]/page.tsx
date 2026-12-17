@@ -43,7 +43,7 @@ export default function OperatorBatchOrdersPage() {
               <tr>
                 <th scope="col" style={{ width: '14%' }}>Buyer</th>
                 <th scope="col" style={{ width: '14%' }}>Phone</th>
-                <th scope="col" style={{ width: '24%' }}>Delivery address</th>
+                <th scope="col" style={{ width: '24%' }}>Delivery</th>
                 <th scope="col" style={{ width: '10%' }} className="kh-r">Quantity</th>
                 <th scope="col" style={{ width: '12%' }} className="kh-r">Amount</th>
                 <th scope="col" style={{ width: '13%' }}>Order</th>
@@ -55,7 +55,7 @@ export default function OperatorBatchOrdersPage() {
                 <tr key={order._id}>
                   <td className="kh-b" data-l="Buyer">{order.buyerName}</td>
                   <td className="kh-nw" data-l="Phone">{order.buyerPhone}</td>
-                  <td data-l="Delivery address">{order.deliveryAddress}</td>
+                  <td data-l="Delivery">{order.deliveryDistrict}: {order.deliveryAddress}</td>
                   <td className="kh-r kh-nw" data-l="Quantity">{kg(order.quantityKg)}</td>
                   <td className="kh-r kh-nw kh-b" data-l="Amount">{taka(order.totalAmount)}</td>
                   <td data-l="Order"><StatusBadge status={order.status} /></td>

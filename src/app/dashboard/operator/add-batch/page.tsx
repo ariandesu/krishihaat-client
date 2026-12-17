@@ -7,9 +7,18 @@ import { BatchForm } from '@/components/operator/batch-form';
 import { EmptyState } from '@/components/shared/states';
 
 export default function OperatorAddBatchPage() {
-  const { user } = useAccount();
+  const { user, isPending } = useAccount();
   const router = useRouter();
   const isVerified = user?.isVerified ?? false;
+
+  if (isPending) {
+    return (
+      <div className="kh-col kh-g16" aria-busy="true" aria-label="Loading">
+        <span className="kh-sk h-10 w-64" />
+        <span className="kh-sk block" style={{ height: 420, borderRadius: 24 }} />
+      </div>
+    );
+  }
 
   if (!isVerified) {
     return (

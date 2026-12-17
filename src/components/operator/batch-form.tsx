@@ -55,6 +55,16 @@ export function BatchForm({ initialData, onSuccess, isEditing = false, soldKg = 
   );
   const cropsLoading = cropsApi.isLoading;
 
+  const schema = useMemo(
+    () =>
+      batchSchema.superRefine((data, ctx) => {
+        if (isEditing && data.totalKg < soldKg) {
+          ctx.addIssue({ code: 'custom', path: ['totalKg'], message: 'Total kg cannot be less than the kg already sold' });
+        }
+      }),
+    [isEditing, soldKg],
+  );
+
   const {
     register,
     handleSubmit,
@@ -63,7 +73,7 @@ export function BatchForm({ initialData, onSuccess, isEditing = false, soldKg = 
     control,
     formState: { errors, isSubmitting },
   } = useForm<BatchFormData>({
-    resolver: zodResolver(batchSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       cropId: initialData?.cropId ?? '',
       title: initialData?.title ?? '',

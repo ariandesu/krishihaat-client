@@ -128,6 +128,55 @@ test('an operator can delete a batch nobody has ordered from', async ({ page }) 
   await expect.poll(async () => (await findBatchByToken(token))?._id ?? null).toBeNull();
 });
 
+test('the batch orders table shows the delivery district and address', async ({ page }) => {
+  const token = uniqueToken();
+  const title = `District Harvest ${token}`;
+  const address = `House 9, Unique Lane ${token}`;
+  await login(page, OPERATOR_EMAIL);
+  await createBatchViaUi(page, { title, cropName: 'Bottle Gourd', district: 'Rajshahi', totalKg: 100, minOrderKg: 5 });
+  const batch = await waitForBatchByToken(token);
+
+  await logout(page);
+  await login(page, BUYER_EMAIL);
+  await placeOrderAndCheckout(page, batch, 5, { deliveryDistrict: 'Barishal', address });
+
+  await logout(page);
+  await login(page, OPERATOR_EMAIL);
+  await page.goto(`/dashboard/operator/my-batches/${batch._id}`);
+  const row = tableRow(page, address);
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('Barishal');
+  await expect(row).toContainText(address);
+});
+
+test('editing total kg below the sold kilos is refused under the field', async ({ page }) => {
+  const token = uniqueToken();
+  const title = `Guarded Harvest ${token}`;
+  await login(page, OPERATOR_EMAIL);
+  await createBatchViaUi(page, { title, cropName: 'Vine Tomato', district: 'Khagrachhari', totalKg: 100, minOrderKg: 5 });
+  const batch = await waitForBatchByToken(token);
+
+  await logout(page);
+  await login(page, BUYER_EMAIL);
+  await placeOrderAndCheckout(page, batch, 5);
+  await payAtGateway(page, 'Pay');
+  await expect(page).toHaveURL(/\/payment\/success\?order=/);
+
+  await logout(page);
+  await login(page, OPERATOR_EMAIL);
+  await page.goto('/dashboard/operator/my-batches');
+  await tableRow(page, title).getByRole('button', { name: 'Edit' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const totalKg = dialog.getByLabel('Total kg', { exact: true });
+  await totalKg.fill('4');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(dialog.getByText('Total kg cannot be less than the kg already sold')).toBeVisible();
+  await expect(totalKg).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog).toBeVisible();
+  expect((await fetchBatchById(batch._id)).totalKg).toBe(100);
+});
+
 test('an unverified operator sees the waiting message and no batch form', async ({ page }) => {
   await login(page, UNVERIFIED_OPERATOR_EMAIL);
   await page.goto('/dashboard/operator/add-batch');

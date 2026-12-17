@@ -12,7 +12,7 @@ import { kg, taka, date } from '@/lib/format';
 import type { OperatorStats, Batch } from '@/lib/types';
 
 export default function OperatorOverviewPage() {
-  const { user } = useAccount();
+  const { user, isPending } = useAccount();
   const stats = useApi<OperatorStats>('/operator/stats');
   const batches = useApi<Batch[]>('/operator/batches');
 
@@ -23,6 +23,18 @@ export default function OperatorOverviewPage() {
 
   const firstName = user?.name.split(' ')[0];
   const isVerified = user?.isVerified ?? false;
+
+  if (isPending) {
+    return (
+      <>
+        <div className="kh-col kh-g16" aria-busy="true" aria-label="Loading">
+          <span className="kh-sk block" style={{ height: 140, borderRadius: 24 }} />
+          <StatsSkeleton />
+          <span className="kh-sk block" style={{ height: 220, borderRadius: 24 }} />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
