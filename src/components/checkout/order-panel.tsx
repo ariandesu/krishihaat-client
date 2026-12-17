@@ -43,7 +43,18 @@ export function OrderPanel({ batch }: { batch: Batch }) {
   const [now] = useState(() => Date.now());
   const closed = closedReason(batch, now);
 
-  if (closed) return <section className={PANEL} id="order"><Heading batch={batch} /><p className="kh-note">{closed}</p><Link className="kh-btn kh-full" href="/batches">Find another harvest</Link></section>;
+  if (closed) {
+    const closedLabel =
+      batch.status !== 'open' || new Date(batch.harvestDate).getTime() <= now ? 'Orders closed' : batch.availableKg <= 0 ? 'Sold out' : 'Orders closed';
+    return (
+      <section className={PANEL} id="order">
+        <Heading batch={batch} />
+        <p className="kh-note">{closed}</p>
+        <button type="button" className="kh-btn kh-full" disabled>{closedLabel}</button>
+        <Link className="kh-btn kh-full" href="/batches">Find another harvest</Link>
+      </section>
+    );
+  }
   if (isPending) return <section className={PANEL} id="order" aria-busy="true"><Heading batch={batch} />{[0, 1, 2, 3].map((key) => <span key={key} className="kh-sk h-12" />)}</section>;
   if (!user) {
     const next = encodeURIComponent(`/batches/${batch._id}`);

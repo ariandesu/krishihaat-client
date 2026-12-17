@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fetchBatches } from './helpers';
+import {
+  OPERATOR_EMAIL,
+  confirmAlertAction,
+  createBatchViaUi,
+  fetchBatches,
+  login,
+  tableRow,
+  uniqueToken,
+  waitForBatchByToken,
+} from './helpers';
 
 async function visibleCardTitles(page: Page): Promise<string[]> {
   return page.evaluate(() =>
@@ -128,6 +137,39 @@ test('pagination moves to a different page without repeating batches', async ({ 
   await pages.getByRole('link', { name: 'Previous' }).click();
   await expect(page).not.toHaveURL(/page=2([&#]|$)/);
   await expect.poll(() => visibleCardTitles(page)).toEqual(firstPageTitles);
+});
+
+test('a sold-out card has a disabled Sold out button and its title still opens the batch', async ({ page }) => {
+  const data = await fetchBatches({ limit: '50', page: '1' });
+  const soldOut = data.batches.find((batch) => batch.availableKg <= 0);
+  expect(soldOut, 'seeded sold-out open batch').toBeTruthy();
+
+  await page.goto(`/batches?search=${encodeURIComponent(soldOut!.title)}`);
+  const card = page.locator('article', { hasText: soldOut!.title }).first();
+  await expect(card.getByRole('button', { name: 'Sold out', exact: true })).toBeDisabled();
+  await expect(card.getByRole('link', { name: /View details/ })).toHaveCount(0);
+  const titleLink = card.getByRole('link', { name: soldOut!.title, exact: true });
+  await expect(titleLink).toHaveAttribute('href', `/batches/${soldOut!._id}`);
+  await titleLink.click();
+  await expect(page).toHaveURL(new RegExp(`/batches/${soldOut!._id}([/?#]|$)`));
+  await expect(page.getByRole('heading', { name: soldOut!.title })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sold out', exact: true })).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Find another harvest' })).toBeVisible();
+});
+
+test('a dispatched batch page shows a disabled Orders closed button', async ({ page }) => {
+  const token = uniqueToken();
+  const title = `Closed Harvest ${token}`;
+  await login(page, OPERATOR_EMAIL);
+  await createBatchViaUi(page, { title, cropName: 'Bottle Gourd', district: 'Rajshahi' });
+  const batch = await waitForBatchByToken(token);
+  await tableRow(page, title).getByRole('button', { name: 'Mark dispatched' }).click();
+  await confirmAlertAction(page, 'Mark dispatched');
+
+  await page.goto(`/batches/${batch._id}`);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Orders closed', exact: true })).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Find another harvest' })).toBeVisible();
 });
 
 test('a search with no matches shows the empty result and a way back', async ({ page }) => {
