@@ -20,13 +20,14 @@ export async function POST(request: Request) {
 
   const body = new FormData();
   body.append('key', key);
-  body.append('image', new Blob([bytes]));
+  body.append('image', Buffer.from(bytes).toString('base64'));
   try {
     const response = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body, signal: AbortSignal.timeout(25_000) });
-    const result = (await response.json()) as { data?: { url?: string } };
-    if (response.ok && result.data?.url) return NextResponse.json({ url: result.data.url });
-  } catch {
-    // Reported below, without the details.
+    const result = (await response.json().catch(() => null)) as { data?: { url?: string }; error?: { message?: string } } | null;
+    if (response.ok && result?.data?.url) return NextResponse.json({ url: result.data.url });
+    console.error('ImgBB refused the photo:', response.status, result?.error?.message ?? 'no explanation');
+  } catch (error) {
+    console.error('ImgBB could not be reached:', error instanceof Error ? error.name : 'unknown error');
   }
   return fail(502, 'The photo could not be uploaded. Please try again.');
 }

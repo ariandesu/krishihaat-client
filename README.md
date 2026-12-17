@@ -4,13 +4,23 @@ Pre-order mangoes, rice, honey and more from verified farmer groups across Bangl
 
 This is the website. The API is in a separate repository, `krishihaat-server`.
 
-> Every page is built and tested in a browser. Not connected to live services or deployed yet.
+> Live. Payments run in test mode, so no real money moves.
 
 ## Stack
 
 Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui on Base UI, Motion, NumberFlow, Recharts, Sonner, next-themes, BetterAuth.
 
-- Live site, API address and demo accounts: Added after deployment.
+- Website: <https://krishihaat-client.vercel.app>
+- API: <https://krishihaat-server.vercel.app/api/health>
+- Code: [website](https://github.com/ariandesu/krishihaat-client), [API](https://github.com/ariandesu/krishihaat-server)
+
+| Demo account | Email |
+| --- | --- |
+| Admin | `admin@krishihaat.example` |
+| Operator (verified) | `operator@krishihaat.example` |
+| Buyer | `buyer@krishihaat.example` |
+
+The password for the demo accounts is in the submission form.
 
 Packages (`package.json`): `@base-ui/react`, `@hookform/resolvers`, `@number-flow/react`, `@stripe/react-stripe-js`, `@stripe/stripe-js`, `better-auth`, `class-variance-authority`, `cmdk`, `cn`, `lucide-react`, `motion`, `next`, `next-themes`, `react`, `react-dom`, `react-hook-form`, `recharts`, `server-only`, `shadcn`, `sonner`, `swr`, `tw-animate-css`, `zod`. Dev packages: `@playwright/test`, `@tailwindcss/turbopack`, `@types/node`, `@types/react`, `@types/react-dom`, `eslint`, `eslint-config-next`, `tailwindcss`, `typescript`, `vitest`.
 
