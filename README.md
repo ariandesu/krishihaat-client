@@ -10,6 +10,27 @@ This is the website. The API is in a separate repository, `krishihaat-server`.
 
 Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui on Base UI, Motion, NumberFlow, Recharts, Sonner, next-themes, BetterAuth.
 
+- Live site, API address and demo accounts: Added after deployment.
+
+Packages (`package.json`): `@base-ui/react`, `@hookform/resolvers`, `@number-flow/react`, `@stripe/react-stripe-js`, `@stripe/stripe-js`, `better-auth`, `class-variance-authority`, `cmdk`, `cn`, `lucide-react`, `motion`, `next`, `next-themes`, `react`, `react-dom`, `react-hook-form`, `recharts`, `server-only`, `shadcn`, `sonner`, `swr`, `tw-animate-css`, `zod`. Dev packages: `@playwright/test`, `@tailwindcss/turbopack`, `@types/node`, `@types/react`, `@types/react-dom`, `eslint`, `eslint-config-next`, `tailwindcss`, `typescript`, `vitest`.
+
+## Features
+
+- Home page with harvest search, the next harvests board, the latest open batches, how it works, a season calendar and a farmer story
+- Batches page with search, category, district and harvest month filters, sorting and pagination
+- Batch detail pages with price, kilos left, farm and operator details, and a pre-order form with a live total
+- Checkout with SSLCommerz, and Stripe when the API has Stripe keys configured; payment success, fail and cancel pages
+- Email and Google sign-in when Google is configured, with buyer, operator and admin dashboards
+- Buyer orders, payments and profile pages
+- Operator batches: create, edit and delete batches, move them through dispatched and delivered, cancel them, see orders with delivery district and address, and view statistics
+- Admin pages: verify operators, manage crops, list batches and payments, and revenue by category chart
+- Photo upload through ImgBB when configured, with a photo link option
+- AI features, each powered by the API:
+  - Harvest assistant: a buyer can ask in plain words what they need and it suggests real open batches that match
+  - Crop tips: storage advice and recipe ideas for the crop on a batch page
+  - Batch description writer: an operator can draft a batch description from the crop, district and keywords
+- Light and dark themes, loading skeletons, error and empty states, and mobile layouts
+
 ## Run it
 
 Needs Node.js 22 or newer, and the API running on port 5000.
