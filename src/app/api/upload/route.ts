@@ -29,5 +29,5 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('ImgBB could not be reached:', error instanceof Error ? error.name : 'unknown error');
   }
-  return fail(502, 'The photo could not be uploaded. Please try again.');
+  return fail(502, 'The photo could not be uploaded. You can paste a link to it instead.');
 }
