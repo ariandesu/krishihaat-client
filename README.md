@@ -20,7 +20,7 @@ Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui on Base UI, Motion, Nu
 | Operator (verified) | `operator@krishihaat.example` |
 | Buyer | `buyer@krishihaat.example` |
 
-The password for the demo accounts is in the submission form.
+Password for all demo accounts: `12@KingBot`
 
 Packages (`package.json`): `@base-ui/react`, `@hookform/resolvers`, `@number-flow/react`, `@stripe/react-stripe-js`, `@stripe/stripe-js`, `better-auth`, `class-variance-authority`, `cmdk`, `cn`, `lucide-react`, `motion`, `next`, `next-themes`, `react`, `react-dom`, `react-hook-form`, `recharts`, `server-only`, `shadcn`, `sonner`, `swr`, `tw-animate-css`, `zod`. Dev packages: `@playwright/test`, `@tailwindcss/turbopack`, `@types/node`, `@types/react`, `@types/react-dom`, `eslint`, `eslint-config-next`, `tailwindcss`, `typescript`, `vitest`.
 
