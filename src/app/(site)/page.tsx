@@ -7,22 +7,22 @@ import { SeasonCalendar } from '@/components/home/season-calendar';
 import { getBatches, getCrops } from '@/lib/server-api';
 import type { Batch } from '@/lib/types';
 
-/** Every open batch that still has kilos, page by page, for the season calendar. */
-async function getAllAvailableBatches(): Promise<Batch[]> {
-  const first = await getBatches({ available: 'true', limit: '50', page: '1' });
+/** Every batch that can still be ordered, page by page, for the season calendar. */
+async function getAllBookableBatches(): Promise<Batch[]> {
+  const first = await getBatches({ bookable: 'true', limit: '50', page: '1' });
   const batches = [...first.batches];
   for (let page = 2; page <= first.totalPages; page += 1) {
-    batches.push(...(await getBatches({ available: 'true', limit: '50', page: String(page) })).batches);
+    batches.push(...(await getBatches({ bookable: 'true', limit: '50', page: String(page) })).batches);
   }
   return batches;
 }
 
 export default async function HomePage() {
   const [next, latest, crops, available] = await Promise.allSettled([
-    getBatches({ available: 'true', limit: '5' }),
+    getBatches({ bookable: 'true', limit: '5' }),
     getBatches({ available: 'true', sort: 'newest', limit: '6' }),
     getCrops(),
-    getAllAvailableBatches(),
+    getAllBookableBatches(),
   ]);
   const nextBatches = next.status === 'fulfilled' ? next.value.batches : null;
   return (

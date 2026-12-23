@@ -26,7 +26,7 @@ export default function BuyerOrdersPage() {
 
   // The empty panel names the next harvest, but only when there is truly nothing booked.
   const nothingBooked = !status && orders.data?.length === 0;
-  const nextBatch = useApi<BatchPage>(nothingBooked ? '/batches?sort=harvest-asc&limit=1' : null);
+  const nextBatch = useApi<BatchPage>(nothingBooked ? '/batches?bookable=true&limit=1' : null);
   const next = nextBatch.data?.batches[0];
 
   return (
