@@ -34,37 +34,37 @@ function ActionButtons({
   const sold = batch.totalKg - batch.availableKg;
 
   return (
-    <div className="kh-row kh-g4">
-      <Link className="kh-btn kh-out kh-s" href={`/dashboard/operator/my-batches/${batch._id}`}>
-        View orders
-      </Link>
+    <div className="kh-row kh-wrapx kh-g8 max-sm:justify-end">
       {batch.status === 'open' && (
         <>
+          {transitions.includes('dispatched') && (
+            <button type="button" className="kh-btn kh-out kh-s" onClick={() => onStatusChange('dispatched')}>
+              <Truck className="kh-i" aria-hidden="true" />Mark dispatched
+            </button>
+          )}
           <button type="button" className="kh-ib" onClick={onEdit} aria-label="Edit" title="Edit">
             <Edit className="kh-i" aria-hidden="true" />
           </button>
-          {transitions.includes('dispatched') && (
-            <button type="button" className="kh-ib" onClick={() => onStatusChange('dispatched')} aria-label="Mark dispatched" title="Mark dispatched">
-              <Truck className="kh-i" aria-hidden="true" />
-            </button>
-          )}
-          {transitions.includes('cancelled') && (
-            <button type="button" className="kh-ib" onClick={onCancel} aria-label="Cancel batch" title="Cancel batch">
-              <CircleSlash className="kh-i" aria-hidden="true" />
-            </button>
-          )}
           {sold === 0 && (
             <button type="button" className="kh-ib" onClick={onDelete} aria-label="Delete" title="Delete">
               <Trash2 className="kh-i" aria-hidden="true" />
             </button>
           )}
+          {transitions.includes('cancelled') && (
+            <button type="button" className="kh-btn kh-out kh-s" onClick={onCancel}>
+              <CircleSlash className="kh-i" aria-hidden="true" />Cancel batch
+            </button>
+          )}
         </>
       )}
       {batch.status === 'dispatched' && transitions.includes('delivered') && (
-        <button type="button" className="kh-ib" onClick={() => onStatusChange('delivered')} aria-label="Mark delivered" title="Mark delivered">
-          <PackageCheck className="kh-i" aria-hidden="true" />
+        <button type="button" className="kh-btn kh-out kh-s" onClick={() => onStatusChange('delivered')}>
+          <PackageCheck className="kh-i" aria-hidden="true" />Mark delivered
         </button>
       )}
+      <Link className="kh-btn kh-out kh-s" href={`/dashboard/operator/my-batches/${batch._id}`}>
+        View orders
+      </Link>
     </div>
   );
 }
@@ -124,12 +124,12 @@ export default function OperatorMyBatchesPage() {
           <table className="kh-t kh-stack">
             <thead>
               <tr>
-                <th scope="col" style={{ width: '28%' }}>Batch</th>
+                <th scope="col" style={{ width: '25%' }}>Batch</th>
                 <th scope="col" style={{ width: '11%' }}>Harvest date</th>
-                <th scope="col" style={{ width: '14%' }} className="kh-r">Sold</th>
+                <th scope="col" style={{ width: '13%' }} className="kh-r">Sold</th>
                 <th scope="col" style={{ width: '8%' }} className="kh-r">Price</th>
                 <th scope="col" style={{ width: '11%' }}>Status</th>
-                <th scope="col" style={{ width: '28%' }}>Actions</th>
+                <th scope="col" style={{ width: '32%' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
