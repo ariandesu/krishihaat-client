@@ -43,3 +43,21 @@ test('the dark mode toggle is kept after a reload', async ({ page }) => {
     .toBe(!wasDark);
   expect((await page.locator('html').getAttribute('class')) ?? '').toBe(afterToggle);
 });
+
+test('the new theme opens from the toggle, and not for people who prefer less motion', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Switch between light and dark mode' });
+  const isDark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  const revealing = () => page.evaluate(() => document.documentElement.dataset.magicuiThemeVt === 'active');
+  const before = await isDark();
+
+  await toggle.click();
+  expect(await revealing()).toBe(true);
+  await expect.poll(revealing).toBe(false);
+  expect(await isDark()).toBe(!before);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toggle.click();
+  expect(await revealing()).toBe(false);
+  await expect.poll(isDark).toBe(before);
+});
