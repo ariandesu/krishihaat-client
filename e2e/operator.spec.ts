@@ -38,6 +38,7 @@ test('an operator can edit a batch they added', async ({ page }) => {
   const editedTitle = `Edited Harvest ${token}`;
   await login(page, OPERATOR_EMAIL);
   await createBatchViaUi(page, { title, cropName: 'Vine Tomato', district: 'Khagrachhari', pricePerKg: 60 });
+  const added = await waitForBatchByToken(token);
   await tableRow(page, title).getByRole('button', { name: 'Edit' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -50,6 +51,7 @@ test('an operator can edit a batch they added', async ({ page }) => {
   await expect(tableRow(page, title)).toHaveCount(0);
   const batch = await waitForBatchByToken(token);
   expect(batch.title).toBe(editedTitle);
+  expect(batch.harvestDate).toBe(added.harvestDate);
   expect(batch.pricePerKg).toBe(75);
   await tableRow(page, editedTitle).getByRole('button', { name: 'Delete' }).click();
   await confirmAlertAction(page, 'Delete batch');

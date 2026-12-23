@@ -13,7 +13,7 @@ import { Thumb } from '@/components/shared/farm-image';
 import { LoadError, TableSkeleton, EmptyState } from '@/components/shared/states';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useApi } from '@/lib/use-api';
-import { kg, taka, date } from '@/lib/format';
+import { kg, taka, date, dateInput } from '@/lib/format';
 import { BATCH_TRANSITIONS } from '@/lib/constants';
 import type { Batch, BatchStatus } from '@/lib/types';
 
@@ -183,7 +183,7 @@ export default function OperatorMyBatchesPage() {
                 description: editBatch.description,
                 image: editBatch.image,
                 district: editBatch.district,
-                harvestDate: editBatch.harvestDate.split('T')[0],
+                harvestDate: dateInput(editBatch.harvestDate),
                 totalKg: editBatch.totalKg,
                 pricePerKg: editBatch.pricePerKg,
                 minOrderKg: editBatch.minOrderKg,

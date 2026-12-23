@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { date, dateParts, kg, taka } from '@/lib/format';
+import { date, dateInput, dateParts, kg, taka } from '@/lib/format';
 
 describe('taka', () => {
   it.each([
@@ -67,5 +67,13 @@ describe('date in Asia/Dhaka', () => {
 
   it('accepts a Date object for dateParts', () => {
     expect(dateParts(new Date('2026-12-31T18:00:00.000Z'))).toEqual({ day: '1', month: 'Jan' });
+  });
+});
+
+describe('dateInput', () => {
+  it('gives the Bangladeshi day, so saving a batch again keeps its harvest date', () => {
+    const stored = '2026-12-26T18:00:00.000Z';
+    expect(dateInput(stored)).toBe('2026-12-27');
+    expect(new Date(`${dateInput(stored)}T00:00:00+06:00`).toISOString()).toBe(stored);
   });
 });

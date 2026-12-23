@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { api } from '@/lib/api';
 import { mutate } from 'swr';
 import { ApiError, errorMessage } from '@/lib/errors';
+import { dateInput } from '@/lib/format';
 import { toast } from 'sonner';
 import { DISTRICTS, type District } from '@/lib/constants';
 import { Field } from '@/components/shared/field';
@@ -16,9 +17,7 @@ import { LoadError } from '@/components/shared/states';
 import { useApi } from '@/lib/use-api';
 import type { Crop } from '@/lib/types';
 
-const tomorrow = new Date();
-tomorrow.setDate(tomorrow.getDate() + 1);
-const minDate = tomorrow.toISOString().split('T')[0];
+const minDate = dateInput(new Date(Date.now() + 24 * 60 * 60 * 1000));
 
 const districtEnum = z.enum(DISTRICTS, 'Choose a district');
 
