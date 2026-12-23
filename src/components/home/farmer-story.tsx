@@ -9,7 +9,7 @@ export function FarmerStory() {
       <div className="kh-story">
         <div className="kh-im"><FarmImage src="/photos/farmer.jpg" alt="A farmer in a woven hat standing in a green field" sizes="(max-width: 640px) 100vw, 1200px" /></div>
         <div className="kh-col kh-g32" style={{ padding: 'clamp(24px,5cqw,72px)', maxWidth: 760 }}>
-          <h2 className="kh-h2" style={{ fontSize: 'clamp(40px,5.2cqw,76px)' }}>
+          <h2 className="kh-h2">
             Grow it knowing it is{' '}
             <span className="kh-mark">
               already sold
