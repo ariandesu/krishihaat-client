@@ -75,7 +75,7 @@
 .kh-bdg.kh-plain::before{display:none}.kh-bdg.kh-solid{background:var(--ink);color:#fff}
 /* forms */
 .kh-f{display:flex;flex-direction:column;gap:6px;min-width:0}.kh-f label,.kh-lab{font-weight:600;font-size:16px;line-height:1.3}
-.kh-in{width:100%;min-height:48px;padding:3px 14px 0;border:1.5px solid var(--edge);border-radius:var(--r-s);background:var(--paper)}
+.kh-in{width:100%;min-height:48px;padding:3px 14px 0;border:1.5px solid var(--edge);border-radius:var(--r-s);background:var(--paper)}.kh .kh-in{color:var(--ink)}
 .kh-in::placeholder{color:#66736b}textarea.kh-in{min-height:120px;padding-top:12px;resize:vertical}
 select.kh-in{appearance:none;padding-right:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23526058' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 13px center}
 .kh-in[readonly]{background:var(--ground);border-color:var(--line);color:var(--muted)}.kh-in.kh-err{border-color:var(--lychee-600);background:#fffafb}
