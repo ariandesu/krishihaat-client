@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useSWRConfig } from 'swr';
 import { SlideUpText } from '@/components/motion/slide-up-text';
 import { Contour } from '@/components/shared/contour';
 import { Logo } from '@/components/shared/logo';
@@ -19,6 +20,7 @@ const ATTEMPTS = 30;
 /** Asks the API to check with the payment provider until the order is settled. */
 export function Confirming({ orderId, paymentIntentId }: { orderId: string | null; paymentIntentId: string | null }) {
   const router = useRouter();
+  const { mutate } = useSWRConfig();
   const [order, setOrder] = useState<Order | null>(null);
   const [gaveUp, setGaveUp] = useState(!orderId);
 
@@ -30,6 +32,8 @@ export function Confirming({ orderId, paymentIntentId }: { orderId: string | nul
       try {
         const latest = await api<Order>(`/orders/${orderId}/check`, { method: 'POST', body: paymentIntentId ? { paymentIntentId } : {} });
         if (!active) return;
+        // The checkout page left the unpaid order in the cache, and the result page would show that first.
+        if (latest.paymentStatus !== 'unpaid' || latest.status === 'failed') await mutate(`/orders/my/${orderId}`, latest, { revalidate: false });
         if (latest.paymentStatus !== 'unpaid') return router.replace(`/payment/success?order=${orderId}`);
         if (latest.status === 'failed') return router.replace(`/payment/fail?order=${orderId}`);
         setOrder(latest);
@@ -43,7 +47,7 @@ export function Confirming({ orderId, paymentIntentId }: { orderId: string | nul
     };
     void check(1);
     return () => { active = false; clearTimeout(timer); };
-  }, [orderId, paymentIntentId, router]);
+  }, [orderId, paymentIntentId, router, mutate]);
 
   return (
     <main className="kh-dusk kh-np kh-vmodal min-h-dvh!">

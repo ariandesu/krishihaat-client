@@ -62,7 +62,7 @@ export function OrderPanel({ batch }: { batch: Batch }) {
       <section className={PANEL} id="order">
         <Heading batch={batch} />
         <p className="kh-mut">Log in with a buyer account to choose your kilos and pay. The smallest order is {kg(batch.minOrderKg)}.</p>
-        <Link className="kh-btn kh-ac kh-xl kh-full kh-go" href={`/login?next=${next}`}>Log in to pre-order<ArrowRight className="kh-i" aria-hidden="true" /></Link>
+        <Link className="kh-btn kh-ac kh-xl kh-full kh-go" href={`/login?next=${next}`}>Pre-order now<ArrowRight className="kh-i" aria-hidden="true" /></Link>
         <p className="kh-mut">New here? <Link className="kh-link" href={`/register?next=${next}`}>Create an account</Link></p>
       </section>
     );
@@ -71,7 +71,7 @@ export function OrderPanel({ batch }: { batch: Batch }) {
     return (
       <section className={PANEL} id="order">
         <Heading batch={batch} />
-        <p className="kh-note">Only buyer accounts can pre-order. You are logged in as {user.role === 'admin' ? 'an admin' : 'an operator'}.</p>
+        <p className="kh-note">Only buyers can place orders. You are logged in as {user.role === 'admin' ? 'an admin' : 'an operator'}.</p>
         <Link className="kh-btn kh-full" href={DASHBOARD[user.role]}>Go to my dashboard</Link>
       </section>
     );
@@ -93,6 +93,7 @@ function BuyerForm({ batch, user }: { batch: Batch; user: SessionUser }) {
   const submit = handleSubmit(async (values) => {
     try {
       const { order } = await api<{ order: Order }>('/orders', { method: 'POST', body: { batchId: batch._id, ...values } });
+      toast.success('Order placed. Now choose how to pay.');
       router.push(`/checkout/${order._id}`);
     } catch (error) {
       if (error instanceof ApiError) {

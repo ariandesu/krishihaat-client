@@ -29,7 +29,7 @@ Packages (`package.json`): `@base-ui/react`, `@hookform/resolvers`, `@number-flo
 - Home page with harvest search, the next harvests board, the latest open batches, how it works, a season calendar and a farmer story
 - Batches page with search, category, district and harvest month filters, sorting and pagination
 - Batch detail pages with price, kilos left, farm and operator details, and a pre-order form with a live total
-- Checkout with SSLCommerz, and Stripe when the API has Stripe keys configured; payment success, fail and cancel pages
+- Checkout with SSLCommerz, with Stripe as the fallback: when SSLCommerz is not set up or does not answer, Stripe is selected automatically; payment success, fail and cancel pages
 - Email and Google sign-in when Google is configured, with buyer, operator and admin dashboards
 - Buyer orders, payments and profile pages
 - Operator batches: create, edit and delete batches, move them through dispatched and delivered, cancel them, see orders with delivery district and address, and view statistics

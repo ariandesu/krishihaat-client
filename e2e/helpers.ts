@@ -159,6 +159,11 @@ export async function payAtGateway(page: Page, action: 'Pay' | 'Fail the payment
   await page.getByRole('button', { name: action, exact: true }).click();
 }
 
+/** Checks for a Sonner toast with this text. */
+export async function expectToast(page: Page, text: string): Promise<void> {
+  await expect(page.locator('[data-sonner-toast]').filter({ hasText: text })).toHaveCount(1);
+}
+
 export function tableRow(page: Page, text: string) {
   return page.getByRole('row').filter({ hasText: text });
 }

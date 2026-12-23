@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { toast } from 'sonner';
 import { SlideUpText } from '@/components/motion/slide-up-text';
 import { Contour } from '@/components/shared/contour';
 import { DateTab } from '@/components/shared/date-tab';
@@ -29,6 +30,15 @@ function outcome(kind: Kind, order: Order | undefined): Shown | 'unsettled' {
   return kind === 'success' ? 'unsettled' : kind;
 }
 
+/** One toast per order. The id stops a second one when the page renders again. */
+function announce(shown: Shown, orderId: string | null) {
+  const options = { id: `payment-${orderId}` };
+  if (shown === 'success') toast.success('Payment confirmed', options);
+  else if (shown === 'refund') toast.warning('Sold out. Your refund is pending.', options);
+  else if (shown === 'fail') toast.error('Payment failed. Nothing was charged.', options);
+  else toast.info('Payment cancelled. Nothing was charged.', options);
+}
+
 function copy(shown: Shown, order: Order | undefined): [title: string, text: string] {
   if (shown === 'success' && order) {
     return order.status === 'confirmed'
@@ -49,6 +59,11 @@ export function PaymentResult({ kind, orderId }: { kind: Kind; orderId: string |
   useEffect(() => {
     if (unsettled) router.replace(`/payment/confirming?order=${orderId}`);
   }, [unsettled, orderId, router]);
+
+  const announced = isLoading || error || shown === 'unsettled' ? null : shown;
+  useEffect(() => {
+    if (announced) announce(announced, orderId);
+  }, [announced, orderId]);
 
   return (
     <main className="kh-dusk">

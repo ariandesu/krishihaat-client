@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import useSWR from 'swr';
 import { SlideUpText } from '@/components/motion/slide-up-text';
 import { Contour } from '@/components/shared/contour';
@@ -12,7 +13,7 @@ import { LoadError } from '@/components/shared/states';
 import { api } from '@/lib/api';
 import { API_URL, STRIPE_KEY } from '@/lib/config';
 import type { PaymentProvider } from '@/lib/constants';
-import { errorMessage } from '@/lib/errors';
+import { ApiError, errorMessage } from '@/lib/errors';
 import { kg } from '@/lib/format';
 import type { Order } from '@/lib/types';
 import { useApi } from '@/lib/use-api';
@@ -26,24 +27,30 @@ const METHODS = [
   { id: 'stripe', name: 'Stripe', text: 'International credit and debit cards', marks: ['Visa', 'Mastercard', 'Amex'] },
 ] as const;
 
-/** Stripe is offered only when both this site and the API have it set up. */
-function useStripeAvailable() {
-  const { data } = useSWR(STRIPE_KEY ? 'payment-features' : null, async () => (await (await fetch(`${API_URL}/api/health`)).json()) as { features?: { stripe?: boolean } });
-  return Boolean(data?.features?.stripe);
+type Features = { features?: { sslcommerz?: boolean; stripe?: boolean } };
+
+/** Which providers the API has set up. Stripe also needs its key on this site. If the API does not say, only SSLCommerz is offered. */
+function useProviders() {
+  const { data, isLoading } = useSWR('payment-features', async () => (await (await fetch(`${API_URL}/api/health`)).json()) as Features);
+  return { isLoading, sslcommerz: data?.features?.sslcommerz ?? true, stripe: Boolean(STRIPE_KEY && data?.features?.stripe) };
 }
 
 export function Checkout({ orderId }: { orderId: string }) {
   const router = useRouter();
   const { data: order, error, mutate } = useApi<Order>(`/orders/my/${orderId}`);
-  const [provider, setProvider] = useState<PaymentProvider>('sslcommerz');
-  const stripeAvailable = useStripeAvailable();
+  const [chosen, setChosen] = useState<PaymentProvider>('sslcommerz');
+  const [gatewayDown, setGatewayDown] = useState(false);
+  const providers = useProviders();
+  // SSLCommerz comes first. Stripe takes over when SSLCommerz is not set up or does not answer.
+  const fallback = providers.stripe && (!providers.sslcommerz || gatewayDown);
+  const provider: PaymentProvider = fallback || (chosen === 'stripe' && providers.stripe) ? 'stripe' : 'sslcommerz';
   const settled = order && order.paymentStatus !== 'unpaid';
 
   useEffect(() => {
     if (settled) router.replace(`/payment/success?order=${orderId}`);
   }, [settled, orderId, router]);
 
-  const methods = METHODS.filter(({ id }) => id !== 'stripe' || stripeAvailable);
+  const methods = METHODS.filter(({ id }) => id !== 'stripe' || providers.stripe);
   const payable = order && !settled && (order.status === 'pending' || order.status === 'failed');
 
   return (
@@ -59,7 +66,7 @@ export function Checkout({ orderId }: { orderId: string }) {
       <div className="kh-wrap kh-row kh-split relative z-2 -mt-23 max-w-295! items-start! gap-6! pb-28">
         <section className="kh-panel kh-grow kh-col kh-g24 rounded-[30px]! p-[clamp(18px,3vw,32px)]" aria-busy={!order && !error}>
           <h2 className="kh-h3 text-[28px]!">Payment method</h2>
-          {error ? <LoadError error={error} onRetry={() => void mutate()} /> : !order || settled ? (
+          {error ? <LoadError error={error} onRetry={() => void mutate()} /> : !order || settled || providers.isLoading ? (
             <><span className="kh-sk h-20" /><span className="kh-sk h-20" /><span className="kh-sk h-15" /></>
           ) : !payable ? (
             <><p className="kh-note">This order was cancelled, so it cannot be paid.</p><Link className="kh-btn kh-full" href="/batches">Find another harvest</Link></>
@@ -67,16 +74,19 @@ export function Checkout({ orderId }: { orderId: string }) {
             <>
               <fieldset className="kh-col kh-g16">
                 <legend className="sr-only">Payment method</legend>
-                {methods.map(({ id, name, text, marks }) => (
-                  <label key={id} className={`kh-pm cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-ring ${provider === id ? 'kh-on' : ''}`}>
-                    <input type="radio" name="provider" className="sr-only" checked={provider === id} onChange={() => setProvider(id)} />
-                    <span className="kh-rb" aria-hidden="true" />
-                    <span className="kh-grow"><span className="kh-h3">{name}</span><br /><span className="kh-mut">{text}</span></span>
-                    <span className="kh-row kh-g4 kh-wrapx kh-mk">{marks.map((mark) => <span key={mark} className="kh-bdg kh-plain">{mark}</span>)}</span>
-                  </label>
-                ))}
+                {methods.map(({ id, name, text, marks }) => {
+                  const off = id === 'sslcommerz' && fallback;
+                  return (
+                    <label key={id} className={`kh-pm has-focus-visible:outline-3 has-focus-visible:outline-ring ${off ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${provider === id ? 'kh-on' : ''}`}>
+                      <input type="radio" name="provider" className="sr-only" checked={provider === id} disabled={off} onChange={() => setChosen(id)} />
+                      <span className="kh-rb" aria-hidden="true" />
+                      <span className="kh-grow"><span className="kh-h3">{name}</span><br /><span className="kh-mut">{off ? 'Not available right now. Please pay by card with Stripe.' : text}</span></span>
+                      <span className="kh-row kh-g4 kh-wrapx kh-mk">{marks.map((mark) => <span key={mark} className="kh-bdg kh-plain">{mark}</span>)}</span>
+                    </label>
+                  );
+                })}
               </fieldset>
-              {provider === 'stripe' && stripeAvailable ? <StripeCard order={order} /> : <SslcommerzPay order={order} />}
+              {provider === 'stripe' ? <StripeCard order={order} /> : <SslcommerzPay order={order} onUnavailable={providers.stripe ? () => setGatewayDown(true) : undefined} />}
             </>
           )}
         </section>
@@ -86,7 +96,8 @@ export function Checkout({ orderId }: { orderId: string }) {
   );
 }
 
-function SslcommerzPay({ order }: { order: Order }) {
+/** "onUnavailable" is given when there is another way to pay. */
+function SslcommerzPay({ order, onUnavailable }: { order: Order; onUnavailable?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
@@ -97,7 +108,13 @@ function SslcommerzPay({ order }: { order: Order }) {
       const { url } = await api<{ url: string }>(`/orders/${order._id}/pay`, { method: 'POST', body: { provider: 'sslcommerz' } });
       window.location.assign(url);
     } catch (error) {
+      if (onUnavailable && error instanceof ApiError && error.status === 503) {
+        toast.warning('SSLCommerz is not available right now. You can pay with Stripe instead.');
+        onUnavailable();
+        return;
+      }
       setProblem(errorMessage(error));
+      toast.error(errorMessage(error));
       setBusy(false);
     }
   };

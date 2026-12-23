@@ -6,6 +6,7 @@ import { ArrowRight, Lock } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Contour } from '@/components/shared/contour';
 import { LogoMark } from '@/components/shared/logo';
 import { api } from '@/lib/api';
@@ -37,6 +38,12 @@ function CardForm({ order }: { order: Order }) {
     invalid: { color: dark ? '#ff9aac' : '#b3213f' },
   };
 
+  const fail = (message: string) => {
+    setProblem(message);
+    toast.error(message);
+    setBusy(false);
+  };
+
   const pay = async (event: React.FormEvent) => {
     event.preventDefault();
     const card = elements?.getElement(CardNumberElement);
@@ -48,13 +55,9 @@ function CardForm({ order }: { order: Order }) {
       // Stripe opens the bank's own verification window here when the card needs it.
       const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, { payment_method: { card, billing_details: { name, email: order.buyerEmail } } });
       if (paymentIntent) router.push(`/payment/confirming?order=${order._id}&payment_intent=${paymentIntent.id}`);
-      else {
-        setProblem(error?.message ?? 'The card could not be charged. Please try again.');
-        setBusy(false);
-      }
+      else fail(error?.message ?? 'The card could not be charged. Please try again.');
     } catch (error) {
-      setProblem(errorMessage(error));
-      setBusy(false);
+      fail(errorMessage(error));
     }
   };
 
