@@ -11,8 +11,8 @@ import { DISTRICTS } from '@/lib/constants';
 import { registerSchema } from '@/lib/schemas';
 
 const ACCOUNT_TYPES = [
-  { value: 'user', label: 'Buyer', text: 'Order harvests for home' },
-  { value: 'operator', label: 'Operator', text: 'Sell as a farmer group' },
+  { value: 'user', label: 'User (Buyer)', text: 'Order harvests for home' },
+  { value: 'operator', label: 'Operator (Farmer group)', text: 'Sell as a farmer group' },
 ] as const;
 
 export function RegisterForm({ next, startAsOperator }: { next: string; startAsOperator: boolean }) {

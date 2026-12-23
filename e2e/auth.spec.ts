@@ -93,7 +93,7 @@ test('login returns the visitor to the batch page they wanted', async ({ page })
   const batch = data.batches[0];
   expect(batch).toBeTruthy();
   await page.goto(`/batches/${batch!._id}`);
-  await page.getByRole('link', { name: 'Log in to pre-order' }).click();
+  await page.getByRole('link', { name: 'Pre-order now' }).click();
   await expect(page).toHaveURL(new RegExp(`/login\\?next=%2Fbatches%2F${batch!._id}`));
   await page.getByLabel('Email', { exact: true }).fill(BUYER_EMAIL);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);

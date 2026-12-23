@@ -118,7 +118,7 @@ test('admin user role filters show only that role', async ({ page }) => {
   await expect
     .poll(async () => {
       const texts = await page.locator('tbody tr').allInnerTexts();
-      return texts.length > 1 && texts.every((text) => text.includes('Buyer'));
+      return texts.length > 1 && texts.every((text) => text.includes('User'));
     })
     .toBe(true);
 

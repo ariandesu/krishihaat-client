@@ -25,6 +25,14 @@ test('batches page lists open batches', async ({ page }) => {
   await expect(page.getByRole('link', { name: /View details/ }).first()).toBeVisible();
 });
 
+test('every batch card has the same size', async ({ page }) => {
+  await page.goto('/batches');
+  await expect(page.getByRole('link', { name: /View details/ }).first()).toBeVisible();
+  const sizes = await page.locator('.kh-grid3 article').evaluateAll((cards) => cards.map((card) => `${(card as HTMLElement).offsetWidth}x${(card as HTMLElement).offsetHeight}`));
+  expect(sizes.length).toBeGreaterThan(3);
+  expect(new Set(sizes).size).toBe(1);
+});
+
 test('batch detail page is public and asks a visitor to log in to order', async ({ page }) => {
   const data = await fetchBatches({ available: 'true', limit: '1', sort: 'harvest-asc' });
   const batch = data.batches[0];
@@ -33,7 +41,7 @@ test('batch detail page is public and asks a visitor to log in to order', async 
   await expect(page.getByRole('heading', { name: batch!.title })).toBeVisible();
   await expect(page.getByText(/left to book/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'About this batch' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Log in to pre-order' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Pre-order now' })).toBeVisible();
   await expect(page.getByRole('heading', { name: `Keeping and cooking ${batch!.cropName}` })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Log in for AI tips' })).toBeVisible();
 });
