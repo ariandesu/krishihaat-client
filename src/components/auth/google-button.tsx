@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
+import { expectGoogleLogin } from './google-login-toast';
 
 export function GoogleButton({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
@@ -10,6 +11,7 @@ export function GoogleButton({ next }: { next: string }) {
   const start = async () => {
     setBusy(true);
     const { error } = await authClient.signIn.social({ provider: 'google', callbackURL: next, errorCallbackURL: '/login?error=google' });
+    if (!error) expectGoogleLogin();
     // Without an error the browser is already leaving for Google.
     if (error) {
       toast.error('Google login is not available right now. Please use your email.');

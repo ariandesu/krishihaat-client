@@ -27,6 +27,7 @@ export function LoginForm({ next }: { next: string }) {
       return;
     }
     clearToken();
+    toast.success('You are logged in');
     router.replace(next);
     router.refresh();
   });
