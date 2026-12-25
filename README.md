@@ -14,13 +14,11 @@ Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui on Base UI, Motion, Nu
 - API: <https://krishihaat-server.vercel.app/api/health>
 - Code: [website](https://github.com/ariandesu/krishihaat-client), [API](https://github.com/ariandesu/krishihaat-server)
 
-| Demo account | Email |
-| --- | --- |
-| Admin | `admin@krishihaat.example` |
-| Operator (verified) | `operator@krishihaat.example` |
-| Buyer | `buyer@krishihaat.example` |
-
-Password for all demo accounts: `12@KingBot`
+| Demo account | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@krishihaat.example` | `Tadxk-amhJ-4684` |
+| Operator (verified) | `operator@krishihaat.example` | `Nhukw-uycQ-6666` |
+| Buyer | `buyer@krishihaat.example` | `Qrypp-guwU-3874` |
 
 Packages (`package.json`): `@base-ui/react`, `@hookform/resolvers`, `@number-flow/react`, `@stripe/react-stripe-js`, `@stripe/stripe-js`, `better-auth`, `class-variance-authority`, `cmdk`, `cn`, `lucide-react`, `motion`, `next`, `next-themes`, `react`, `react-dom`, `react-hook-form`, `recharts`, `server-only`, `shadcn`, `sonner`, `swr`, `tw-animate-css`, `zod`. Dev packages: `@playwright/test`, `@tailwindcss/turbopack`, `@types/node`, `@types/react`, `@types/react-dom`, `eslint`, `eslint-config-next`, `tailwindcss`, `typescript`, `vitest`.
 
